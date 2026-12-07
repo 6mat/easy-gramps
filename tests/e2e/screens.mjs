@@ -145,11 +145,22 @@ async function cleanup() {
     await page.click("#brand"); await page.waitForSelector(".mebanner");
   });
   // The chat is kept by this app (DATA_DIR), not on the demo, so it's checked in the read-only run too.
-  await step(page, "family chat: write in Whole family, Back closes it", async () => {
+  await step(page, "family chat: write, react, reply, delete; Back closes it", async () => {
     await page.click("#chatbtn"); await page.waitForSelector("#chat .chead");
     await page.fill("#chat .cfoot textarea", "ZZTEST hello from the screen check"); await page.click("#chat .cfoot button.primary");
-    await page.waitForSelector("#chat .msg.me .txt:has-text('ZZTEST hello')");
-    await page.click("#chat .msg.me .dots"); await page.click("#chat .msgsure .danger"); await page.waitForSelector("#chat .txt.gone");
+    const mine = "#chat .msg.me:has(.txt:has-text('ZZTEST hello')) >> nth=-1";
+    await page.waitForSelector(mine);
+    await page.click(`${mine} >> .dots`); await page.click(`${mine} >> .emobar button >> nth=0`);
+    await page.waitForSelector(`${mine} >> .react.mine`);
+    await page.click(`${mine} >> .dots`); await page.click(`${mine} >> .msgmenu .item:has-text('Reply')`);
+    await page.waitForSelector("#chat .creply .quote");
+    await page.fill("#chat .cfoot textarea", "ZZTEST a reply"); await page.click("#chat .cfoot button.primary");
+    await page.waitForSelector("#chat .msg.me:has(.txt:has-text('ZZTEST a reply')) .quote");
+    for (const t of ["ZZTEST a reply", "ZZTEST hello"]) {
+      const m = `#chat .msg.me:has(.txt:has-text('${t}')) >> nth=-1`;
+      await page.click(`${m} >> .dots`); await page.click(`${m} >> .msgmenu .item.danger`); await page.click("#chat .msgsure .danger");
+    }
+    await page.waitForSelector("#chat .msg.me .quote:has-text('Message deleted')");
     await page.goBack(); await page.waitForSelector("#chat", { state: "hidden" });
   });
   await step(page, "start search: preview and keys", async () => {
