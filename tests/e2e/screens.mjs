@@ -156,11 +156,11 @@ async function cleanup() {
     await page.waitForSelector("#chat .creply .quote");
     await page.fill("#chat .cfoot textarea", "ZZTEST a reply"); await page.click("#chat .cfoot button.primary");
     await page.waitForSelector("#chat .msg.me:has(.txt:has-text('ZZTEST a reply')) .quote");
-    for (const t of ["ZZTEST a reply", "ZZTEST hello"]) {
-      const m = `#chat .msg.me:has(.txt:has-text('${t}')) >> nth=-1`;
-      await page.click(`${m} >> .dots`); await page.click(`${m} >> .msgmenu .item.danger`); await page.click("#chat .msgsure .danger");
-    }
-    await page.waitForSelector("#chat .msg.me .quote:has-text('Message deleted')");
+    const del = async m => { await page.click(`${m} >> .dots`); await page.click(`${m} >> .msgmenu .item.danger`); await page.click("#chat .msgsure .danger"); };
+    const reply = "#chat .msg.me:has(.txt:has-text('ZZTEST a reply')) >> nth=-1";
+    await del(mine);  // the reply's quote follows at once
+    await page.waitForSelector(`${reply} >> .quote:has-text('Message deleted')`);
+    await del(reply); await page.waitForSelector("#chat .txt.gone >> nth=1");
     await page.goBack(); await page.waitForSelector("#chat", { state: "hidden" });
   });
   await step(page, "start search: preview and keys", async () => {

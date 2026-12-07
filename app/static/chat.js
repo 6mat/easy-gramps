@@ -111,6 +111,7 @@ async function load(quiet) {
     if (quiet && !got.length) return;
     const byId = new Map(got.map(m => [m.id, m]));
     C.msgs = quiet ? [...C.msgs.map(m => byId.get(m.id) || m), ...got.filter(m => m.id > after)] : got;
+    quotesGone(got.filter(m => m.deleted).map(m => m.id));
     if (!quiet) C.more = got.length === 200;  // a full batch: there may be older ones
     renderConv(true);
     if (got.some(m => !m.mine)) refresh();  // read now: the unread count drops
@@ -230,7 +231,7 @@ function message(m) {
   const el = h("div", { class: `msg${m.mine ? " me" : ""}${sure || open ? " sure" : ""}`, "data-mid": String(m.id) }, avatar(m.login),
     h("div", { class: "mb" },
       h("div", { class: "who" }, h("strong", {}, whoName(m.login)), h("span", { class: "small muted" }, timeOf(m.at))),
-      m.reply ? quote(m.reply, m.reply.login == null ? "A message" : whoName(m.reply.login), () => jumpTo(m.reply.id)) : "",
+      m.reply && !m.deleted ? quote(m.reply, m.reply.login == null ? "A message" : whoName(m.reply.login), () => jumpTo(m.reply.id)) : "",
       m.deleted ? h("div", { class: "txt gone" }, "Message deleted") : h("div", { class: "txt" }, m.text),
       reactions(m),
       m.ask && !noDms(D.me) && !noDms(m.ask.login)  // (an update after a rejection: ask them why)
@@ -255,6 +256,9 @@ function drawReply() {  // the "Replying to …" line above the writing box (the
   if (!bar) return;
   bar.replaceChildren(...(r ? [quote(r, `Replying to ${whoName(r.login)}`),
     h("button", { class: "x", "aria-label": "Don't reply to it", onclick: () => { delete C.reply[C.cur]; drawReply(); $("#chat .cfoot textarea")?.focus(); } }, "✕")] : []));
+}
+function quotesGone(ids) {  // replies quoting a message that was just deleted say so (they didn't change themselves)
+  if (ids.length) C.msgs = C.msgs.map(x => (ids.includes(x.reply?.id) ? { ...x, reply: { ...x.reply, text: null, deleted: true } } : x));
 }
 async function react(id, emoji) {
   try {
@@ -331,6 +335,7 @@ async function deleteMessage(id) {
     const m = await send("DELETE", `/chat/m/${id}`);
     C.msgs = m.removed ? C.msgs.filter(x => x.id !== id) : C.msgs.map(x => (x.id === id ? m : x)); C.sure = null;
     for (const k in C.reply) if (C.reply[k].id === id) delete C.reply[k];
+    quotesGone([id]);
     renderConv(); refresh();
   } catch (err) { failed(err); }
 }
