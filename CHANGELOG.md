@@ -2,6 +2,14 @@
 
 All notable changes, newest first. Versions follow `VERSION`; releases are tagged `vX.Y.Z`.
 
+## 1.9.29 — 2026-12-07
+
+### Fixed
+- Chat: after a message is deleted, replies that quote it say "Message deleted" at once (before, only after opening the
+  conversation again). A deleted reply no longer shows its quote.
+- The weekly screen check runs again on GitHub's Ubuntu 26.04 machines (Playwright 1.65.2), checks reacting and
+  replying in the chat, and prints Easy Gramps' log when it fails.
+
 ## 1.9.28 — 2026-11-24
 
 ### Added
