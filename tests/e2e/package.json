@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "description": "Every-screen browser check against the Gramps Web demo: node screens.mjs [--write]",
-  "dependencies": {
-    "playwright": "1.65.2"
+  "devDependencies": {
+    "playwright": "^1.66.1"
   }
 }

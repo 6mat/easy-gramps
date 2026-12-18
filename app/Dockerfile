@@ -1,7 +1,10 @@
-FROM python:3.12-slim
+FROM python:3.15-slim
+# Debian's security fixes now, not when the python image is next rebuilt (it lags by weeks).
+RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+# pip goes once the packages are in: the app never uses it, and it carries its own old copies (scanners flag them).
+RUN pip install --no-cache-dir -r requirements.txt && pip uninstall -y pip
 COPY . .
 ENV DATA_DIR=/data
 # The release's version (release.yml passes VERSION), shown at the bottom of the Menu; "dev" in your own builds.

@@ -1,7 +1,7 @@
-fastapi==0.142.2
-starlette==1.7.0  # pinned too: it serves the static files (see pip-audit)
-uvicorn==0.54.0
-httpx==0.28.1
-python-multipart==0.0.32
-py-vapid==1.9.4  # phone notifications: the server's own key (VAPID)
-http-ece==1.2.1  # phone notifications: each message encrypted for the device
+fastapi==0.168.3
+starlette==1.11.0  # pinned too: it serves the static files (see pip-audit)
+uvicorn==0.58.0
+httpx==0.29.0
+python-multipart==0.0.37
+py-vapid==1.9.6  # phone notifications: the server's own key (VAPID)
+http-ece==1.2.3  # phone notifications: each message encrypted for the device
