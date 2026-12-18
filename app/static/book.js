@@ -12,7 +12,8 @@ function load(media, url, say) {
         lib = await import("./pdfjs/pdf.min.js");
         lib.GlobalWorkerOptions.workerSrc = new URL("./pdfjs/pdf.worker.min.js", import.meta.url).href;
       }
-      const task = lib.getDocument({ url, isEvalSupported: false });
+      // useWasm false: our CSP blocks WebAssembly, so the JS decoders in pdfjs/wasm draw JPEG 2000/JBIG2 pictures
+      const task = lib.getDocument({ url, isEvalSupported: false, useWasm: false, wasmUrl: new URL("./pdfjs/wasm/", import.meta.url).href });
       task.onProgress = ({ loaded, total }) => total && say(`Loading the book… ${Math.round(loaded * 100 / total)}%`);
       return task.promise;
     })().catch(err => { books.delete(media); throw err; }));

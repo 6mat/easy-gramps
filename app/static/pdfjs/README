@@ -1,2 +1,4 @@
-PDF.js 4.10.38 (pdfjs-dist, legacy build: older phones too), Apache-2.0 — see LICENSE. Used by book.js.
-From https://registry.npmjs.org/pdfjs-dist/-/pdfjs-dist-4.10.38.tgz; renamed .mjs → .js.
+PDF.js 6.5.438 (pdfjs-dist, legacy build: older phones too), Apache-2.0 — see LICENSE. Used by book.js.
+From https://registry.npmjs.org/pdfjs-dist/-/pdfjs-dist-6.5.438.tgz; renamed .mjs → .js.
+wasm/: the JS decoders for JPEG 2000 and JBIG2 pictures (scanned books), from the package's wasm/ folder, with their
+licenses. Only the *_nowasm_fallback.js ones: the app's CSP doesn't allow WebAssembly, so book.js passes useWasm: false.

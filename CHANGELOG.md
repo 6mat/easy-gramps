@@ -2,6 +2,15 @@
 
 All notable changes, newest first. Versions follow `VERSION`; releases are tagged `vX.Y.Z`.
 
+## 1.9.30 — 2026-12-18
+
+### Security
+- The image installs Debian's security updates when it's built (glibc, OpenSSL and zstd fixes the Python base image
+  didn't have yet), and pip is removed once the packages are in. Trivy: no fixable high or critical problems.
+- Every dependency on its latest version: Python 3.15, FastAPI 0.168.3, Starlette 1.11.0, Uvicorn 0.58.0, httpx 0.29.0,
+  python-multipart 0.0.37, py-vapid 1.9.6, http-ece 1.2.3; GitHub Actions on their latest releases (still pinned).
+- Book viewer: PDF.js 6.5.438 (was 4.10.38), with its JS decoders for JPEG 2000 and JBIG2 pictures in scanned books.
+
 ## 1.9.29 — 2026-12-07
 
 ### Fixed
